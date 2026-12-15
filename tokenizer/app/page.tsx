@@ -1,68 +1,75 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import type { SubmitEvent } from "react";
+import { tokenizeText } from "@/actions/tokenizer";
+
+interface responseData {
+  words: string[];
+  no_of_words: number;
+  characters: number;
+  original_text: string;
+}
 
 export default function Home() {
+  const [text, setText] = useState("");
+  const [submitted, setSubmitted] = useState<responseData | null>(null);
+
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = await tokenizeText(text);
+    setSubmitted(data);
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="flex flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
+      <main className="flex w-full max-w-xl flex-col gap-6 px-6 py-24">
+        <h1 className="text-3xl font-semibold tracking-tight text-black dark:text-zinc-50">
+          Tokenizer
+        </h1>
+
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-3 sm:flex-row"
+        >
+          <label htmlFor="text-input" className="sr-only">
+            Text to tokenize
+          </label>
+          <input
+            id="text-input"
+            type="text"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Enter some text…"
+            className="h-12 flex-1 rounded-lg border border-black/10 bg-white px-4 text-black outline-none focus:border-black/40 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-50 dark:focus:border-white/40"
+          />
+          <button
+            type="submit"
+            disabled={!text.trim()}
+            className="h-12 rounded-lg bg-foreground px-6 font-medium text-background transition-colors hover:bg-[#383838] disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-[#ccc]"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+            Submit
+          </button>
+        </form>
+
+        {submitted !== null && (
+          <div className="rounded-lg bg-black/4 px-4 py-3 text-zinc-700 dark:bg-white/6 dark:text-zinc-300">
+            <p>
+              You entered:{" "}
+              <span className="font-medium">{submitted.original_text}</span>
+            </p>
+            <br />
+            <p>
+              The number of tokens are:{" "}
+              <span className="font-medium">{submitted.no_of_words}</span>
+            </p>
+            <br />
+            <p>
+              The number of characters are:{" "}
+              <span className="font-medium">{submitted.characters}</span>
+            </p>
+          </div>
+        )}
       </main>
     </div>
   );
